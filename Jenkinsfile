@@ -1,6 +1,9 @@
 pipeline {
-
     agent any
+
+    environment {
+        IMAGE_NAME = "velagabhavya/cicd-demo"
+    }
 
     stages {
 
@@ -10,7 +13,31 @@ pipeline {
             }
         }
 
-        stage('Run Docker Container') {
+        stage('Docker Hub Login') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
+                }
+            }
+        }
+
+        stage('Tag Image') {
+            steps {
+                sh 'docker tag cicd-demo:latest $IMAGE_NAME:latest'
+            }
+        }
+
+        stage('Push Image') {
+            steps {
+                sh 'docker push $IMAGE_NAME:latest'
+            }
+        }
+
+        stage('Deploy Container') {
             steps {
                 sh '''
                 docker stop cicd-demo || true
@@ -19,12 +46,11 @@ pipeline {
                 '''
             }
         }
-
     }
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Pipeline completed successfully!'
         }
 
         failure {
