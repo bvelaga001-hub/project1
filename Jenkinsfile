@@ -15,7 +15,7 @@ pipeline {
                 sh '''
                 docker stop cicd-demo || true
                 docker rm cicd-demo || true
-                docker run -d --name cicd-demo -p 8080:80 cicd-demo
+                docker run -d --name cicd-demo -p 8082:80 cicd-demo
                 '''
             }
         }
